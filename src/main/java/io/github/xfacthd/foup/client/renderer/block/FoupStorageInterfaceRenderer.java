@@ -58,6 +58,7 @@ public final class FoupStorageInterfaceRenderer implements BlockEntityRenderer<F
 
     @Override
     public void submit(FoupStorageInterfaceRenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        TextureAtlasSprite sprite = FoupStorageInterfaceRenderer.sprite;
         if (sprite == null) {
             return;
         }
@@ -124,9 +125,9 @@ public final class FoupStorageInterfaceRenderer implements BlockEntityRenderer<F
             ItemStackRenderState foupContent = renderState.inflightFoupContent;
             if (!foupContent.isEmpty()) {
                 poseStack.pushPose();
-                poseStack.mulPose(Axis.YP.rotationDegrees(180F - renderState.cartRotation));
+                poseStack.rotateDegrees(Axis.YP, 180F - renderState.cartRotation);
 
-                OverheadCartRenderer.renderFoupContents(foupContent, renderState.inflightFoupContentSize, poseStack, submitNodeCollector, 0, -1, 0, renderState.lightCoords, false);
+                OverheadCartRenderer.renderFoupContents(foupContent, renderState.inflightFoupContentSize, poseStack, submitNodeCollector, -1, renderState.lightCoords, false);
 
                 poseStack.popPose();
             }
@@ -157,11 +158,11 @@ public final class FoupStorageInterfaceRenderer implements BlockEntityRenderer<F
 
         itemModelResolver.updateForTopItem(renderState.inflightFoup, FoupContent.ITEM_FOUP.toStack(), ItemDisplayContext.FIXED, null, null, 0);
 
-        renderState.inflightFoupContent.clear();
         ItemStack foup = be.getFoupInFlight();
         ItemStack foupContent;
         if (foup != null && !(foupContent = foup.getOrDefault(FoupContent.DC_TYPE_ITEM_CONTENTS, ItemContents.EMPTY).stack()).isEmpty()) {
             itemModelResolver.updateForTopItem(renderState.inflightFoupContent, foupContent, ItemDisplayContext.FIXED, null, null, 0);
+            renderState.inflightFoupContentSize = foup.count();
         }
     }
 

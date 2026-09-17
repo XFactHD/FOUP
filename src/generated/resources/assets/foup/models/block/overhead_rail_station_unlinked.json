@@ -4,7 +4,6 @@
     "rail": "foup:block/overhead_rail",
     "shell": {
       "parent": "foup:block/overhead_rail_station",
-      "render_type": "minecraft:cutout",
       "textures": {
         "indicator": "foup:block/station_indicator_unlinked"
       }
@@ -15,7 +14,6 @@
     "shell"
   ],
   "loader": "neoforge:composite",
-  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "minecraft:block/iron_block"
   }

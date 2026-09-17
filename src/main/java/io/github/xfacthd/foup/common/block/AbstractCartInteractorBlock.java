@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 public abstract sealed class AbstractCartInteractorBlock extends Block implements EntityBlock permits FoupLoaderBlock, FoupStorageInterfaceBlock {
     protected AbstractCartInteractorBlock(Properties props) {
         super(props.mapColor(MapColor.METAL)
-                .pushReaction(PushReaction.BLOCK)
+                .pushReaction(PushReaction.IMMOVEABLE)
                 .requiresCorrectToolForDrops()
                 .strength(5.0F, 6.0F)
                 .sound(SoundType.METAL)

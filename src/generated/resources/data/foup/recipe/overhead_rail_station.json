@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "#c:dusts/redstone",
     "G": "#c:ingots/gold",
@@ -11,7 +10,6 @@
     "RRR"
   ],
   "result": {
-    "count": 1,
     "id": "foup:overhead_rail_station"
   }
 }

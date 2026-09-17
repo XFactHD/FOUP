@@ -3,25 +3,22 @@ package io.github.xfacthd.foup.common.datagen.provider;
 import io.github.xfacthd.foup.common.FoupContent;
 import io.github.xfacthd.foup.common.recipe.AddFoupToCartRecipe;
 import io.github.xfacthd.foup.common.util.Utils;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.Tags;
 
-import java.util.concurrent.CompletableFuture;
-
 public final class FoupRecipeProvider extends RecipeProvider {
-    private FoupRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public FoupRecipeProvider(BootstrapContext<Recipe<?>> recipeOutput, BootstrapContext<Advancement> advancementOutput) {
+        super(recipeOutput, advancementOutput);
     }
 
     @Override
@@ -128,21 +125,5 @@ public final class FoupRecipeProvider extends RecipeProvider {
 
     private static ResourceKey<Recipe<?>> key(String path) {
         return ResourceKey.create(Registries.RECIPE, Utils.rl(path));
-    }
-
-    public static final class Runner extends RecipeProvider.Runner {
-        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-            super(packOutput, registries);
-        }
-
-        @Override
-        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-            return new FoupRecipeProvider(registries, output);
-        }
-
-        @Override
-        public String getName() {
-            return "FOUP Recipes";
-        }
     }
 }

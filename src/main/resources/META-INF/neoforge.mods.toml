@@ -6,7 +6,7 @@ issueTrackerURL="https://www.github.com/xfacthd/foup/issues"
     version="${mod_version}"
     displayName="FOUP"
     displayURL="https://modrinth.com/mod/foup"
-    logoFile="logo.png"
+    iconFile="icon.png"
     authors="XFactHD"
     description=''''''
 

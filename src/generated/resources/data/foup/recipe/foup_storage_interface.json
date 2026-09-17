@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "minecraft:iron_trapdoor",
     "H": "minecraft:hopper",
@@ -11,7 +10,6 @@
     "IHI"
   ],
   "result": {
-    "count": 1,
     "id": "foup:foup_storage_interface"
   }
 }

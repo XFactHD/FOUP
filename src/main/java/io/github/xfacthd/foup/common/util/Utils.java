@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 public final class Utils {
     private static final Long2ObjectMap<@Nullable Direction> DIRECTION_BY_NORMAL = Arrays.stream(Direction.values())
             .collect(Collectors.toMap(
-                    side -> new BlockPos(side.getUnitVec3i()).asLong(),
+                    side -> BlockPos.asLong(side.getStepX(), side.getStepY(), side.getStepZ()),
                     Function.identity(),
                     (_, _) -> { throw new IllegalArgumentException("Duplicate keys"); },
                     Long2ObjectOpenHashMap::new

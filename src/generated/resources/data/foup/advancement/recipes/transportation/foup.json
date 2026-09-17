@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "foup:foup"
+        "recipes": "foup:foup"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

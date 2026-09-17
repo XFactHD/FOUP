@@ -4,7 +4,6 @@ import io.github.xfacthd.foup.common.FoupContent;
 import io.github.xfacthd.foup.common.data.StationType;
 import io.github.xfacthd.foup.common.data.component.HeldFoup;
 import io.github.xfacthd.foup.common.data.component.ScheduleSnapshot;
-import io.github.xfacthd.foup.common.data.railnet.RailNetwork;
 import io.github.xfacthd.foup.common.data.railnet.Schedule;
 import io.github.xfacthd.foup.common.menu.OverheadCartMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
+import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -59,7 +60,6 @@ public final class OverheadCartEntity extends Entity {
     );
 
     private final OverheadCartBehaviour behaviour = new OverheadCartBehaviour(this);
-    private final InterpolationHandler interpolation = new OverheadCartInterpolationHandler(this);
     private int actionStart = -1;
 
     @Nullable
@@ -90,13 +90,6 @@ public final class OverheadCartEntity extends Entity {
         super.tick();
         if (!level().isClientSide()) {
             behaviour.tick(firstTick);
-        } else {
-            if (isInterpolating()) { // Lerping code copied from AbstractMinecart
-                interpolation.interpolate();
-            } else {
-                reapplyPosition();
-                setRot(getYRot(), getXRot());
-            }
         }
     }
 
@@ -153,8 +146,8 @@ public final class OverheadCartEntity extends Entity {
     }
 
     @Override
-    public InterpolationHandler getInterpolation() {
-        return interpolation;
+    protected InterpolationHandler createInterpolationHandler() {
+        return LinearInterpolationHandler.create(this, INTERPOLATION_STEPS);
     }
 
     @Override
@@ -168,11 +161,11 @@ public final class OverheadCartEntity extends Entity {
             }
             if (!player.isShiftKeyDown()) {
                 if (player instanceof ServerPlayer) {
-                    RailNetwork network = behaviour.getOwningNetwork();
-                    CartMenuProvider menuProvider = new CartMenuProvider(
-                            this, behaviour.getSchedule().getEntriesCopy(), network.getStations()
-                    );
-                    player.openMenu(menuProvider, menuProvider::encodeClientData);
+                    player.openMenu(new CartMenuProvider(
+                            this,
+                            behaviour.getSchedule().getEntriesCopy(),
+                            behaviour.getOwningNetwork().getStations()
+                    ));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -201,7 +194,7 @@ public final class OverheadCartEntity extends Entity {
                 return;
             }
             if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
+                player.drop(stack, false, Prediction.SERVER_ONLY);
             }
         } else if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             spawnAtLocation(level, stack);
@@ -292,30 +285,6 @@ public final class OverheadCartEntity extends Entity {
         return false;
     }
 
-    private static final class OverheadCartInterpolationHandler extends InterpolationHandler {
-        private final OverheadCartEntity entity;
-
-        public OverheadCartInterpolationHandler(OverheadCartEntity entity) {
-            super(entity, INTERPOLATION_STEPS);
-            this.entity = entity;
-        }
-
-        // Pos-only and rot-only packets overwrite the existing target rotation and position respectively with the
-        // last interpolation result instead of the existing interpolation target
-        @Override
-        public void interpolateTo(Vec3 pos, float yRot, float xRot) {
-            if (hasActiveInterpolation()) {
-                if (pos.equals(entity.position())) {
-                    pos = position();
-                }
-                if (yRot == entity.getYRot()) {
-                    yRot = yRot();
-                }
-            }
-            super.interpolateTo(pos, yRot, xRot);
-        }
-    }
-
     private record CartMenuProvider(
             OverheadCartEntity cart,
             List<Schedule.Entry> entries,
@@ -331,8 +300,9 @@ public final class OverheadCartEntity extends Entity {
             return OverheadCartMenu.MENU_TITLE;
         }
 
-        public void encodeClientData(RegistryFriendlyByteBuf buf) {
-            OverheadCartMenu.ClientData.STREAM_CODEC.encode(buf, new OverheadCartMenu.ClientData(cart.getId(), entries, stations));
+        @Override
+        public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+            OverheadCartMenu.ClientData.STREAM_CODEC.encode(buffer, new OverheadCartMenu.ClientData(cart.getId(), entries, stations));
         }
     }
 }

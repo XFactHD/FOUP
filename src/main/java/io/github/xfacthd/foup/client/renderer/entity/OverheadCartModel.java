@@ -1,6 +1,5 @@
 package io.github.xfacthd.foup.client.renderer.entity;
 
-import io.github.xfacthd.foup.common.entity.OverheadCartEntity;
 import io.github.xfacthd.foup.common.util.Utils;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -108,28 +107,8 @@ public final class OverheadCartModel extends EntityModel<OverheadCartRenderState
 
         foup.visible = renderState.hasFoup;
 
-        float off = switch (renderState.state) {
-            case LOWERING_HOIST -> computeDistance(renderState, computeMultiplier(renderState, false));
-            case RAISING_HOIST -> computeDistance(renderState, computeMultiplier(renderState, true));
-            case POD_IN_LOADER_OR_STORAGE -> computeDistance(renderState, 1F);
-            default -> 0F;
-        };
-
+        float off = renderState.hoistOffset;
         gripper.y += off;
         hoistWire.yScale = off / 16F;
-    }
-
-    private static float computeMultiplier(OverheadCartRenderState renderState, boolean inverse) {
-        int start = renderState.actionStart;
-        int duration = renderState.actionDuration;
-        if (start != -1 && duration != 0) {
-            float mult = (renderState.ageInTicks - start) / duration;
-            return Math.clamp(inverse ? (1F - mult) : mult, 0F, 1F);
-        }
-        return inverse ? 1F : 0F;
-    }
-
-    private static float computeDistance(OverheadCartRenderState renderState, float mult) {
-        return OverheadCartEntity.calculateHoistDistance(renderState.heightDiff) * mult;
     }
 }

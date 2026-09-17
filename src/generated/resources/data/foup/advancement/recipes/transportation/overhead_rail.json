@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "foup:overhead_rail"
+        "recipes": "foup:overhead_rail"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

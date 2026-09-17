@@ -27,7 +27,7 @@ public abstract class AbstractOverheadRailBlock extends Block implements EntityB
     protected AbstractOverheadRailBlock(Properties props, RailType type) {
         super(props.noOcclusion()
                 .mapColor(MapColor.METAL)
-                .pushReaction(PushReaction.BLOCK)
+                .pushReaction(PushReaction.IMMOVEABLE)
                 .requiresCorrectToolForDrops()
                 .strength(5.0F, 6.0F)
                 .sound(SoundType.METAL)

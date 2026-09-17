@@ -21,7 +21,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import org.joml.Quaternionfc;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -90,8 +89,7 @@ public final class RailNetworkDebugRenderer {
                 } else {
                     Vec3 diff = Vec3.atCenterOf(neighbour).subtract(Vec3.atCenterOf(node.pos())).normalize();
                     double angle = Math.atan2(diff.z, diff.x) - Math.toRadians(90F);
-                    Quaternionfc yRot = Axis.YN.rotation((float) angle);
-                    OverheadRailInfoRenderer.renderArrow(poseStack, submitNodeCollector, yRot, 0F, true, 0xFFFF0000);
+                    OverheadRailInfoRenderer.renderArrow(poseStack, submitNodeCollector, (float) angle, 0F, true, 0xFFFF0000);
                 }
             }
 
@@ -109,9 +107,9 @@ public final class RailNetworkDebugRenderer {
         poseStack.pushPose();
 
         poseStack.translate(0, 0, 0);
-        poseStack.mulPose(camera.orientation);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+        poseStack.rotate(camera.orientation);
+        poseStack.rotateDegrees(Axis.YP, 180);
+        poseStack.rotateDegrees(Axis.ZN, 180);
         poseStack.scale(1F / 40F, 1F / 40F, 1);
 
         String name = Long.toString(netId);

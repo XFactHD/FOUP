@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class FoupStorageLockerBlock extends Block implements EntityBlock {
     public FoupStorageLockerBlock(Properties props) {
         super(props.mapColor(MapColor.METAL)
-                .pushReaction(PushReaction.BLOCK)
+                .pushReaction(PushReaction.IMMOVEABLE)
                 .requiresCorrectToolForDrops()
                 .strength(5.0F, 6.0F)
                 .sound(SoundType.METAL)

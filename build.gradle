@@ -1,11 +1,11 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev' version '2.0.147'
 }
 
 version = mod_version
-group = 'xfacthd.foup'
+group = 'io.github.xfacthd.foup'
 
 base {
     archivesName = 'foup'
@@ -19,10 +19,14 @@ neoForge {
     validateAccessTransformers = true
 
     runs {
+        configureEach {
+            logLevel = org.slf4j.event.Level.DEBUG
+            systemProperty 'terminal.ansi', 'true'
+        }
+        
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', 'foup'
-            systemProperty 'terminal.ansi', 'true'
         }
 
         server {
@@ -41,11 +45,6 @@ neoForge {
         data {
             clientData()
             programArguments.addAll '--mod', 'foup', '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
-        }
-
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
         }
     }
 
@@ -70,13 +69,6 @@ repositories {
             includeGroup('dev.gigaherz.graph')
         }
     }
-    maven {
-        name = 'TerraformersMC maven'
-        url = "https://maven.terraformersmc.com/"
-        content {
-            includeGroup('dev.emi')
-        }
-    }
 }
 
 dependencies {
@@ -86,9 +78,6 @@ dependencies {
             prefer graphlib_version
         }
     }
-
-    compileOnly("dev.emi:emi-neoforge:${emi_version}+${emi_mc_version}:api")
-    //runtimeOnly("dev.emi:emi-neoforge:${emi_version}+${emi_mc_version}")
 }
 
 tasks.withType(ProcessResources).configureEach {

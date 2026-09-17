@@ -9,10 +9,10 @@ import io.github.xfacthd.foup.common.datagen.provider.FoupItemTagsProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupLanguageProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupRecipeProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupSpriteSourceProvider;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -20,7 +20,6 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 @Mod(value = Foup.MOD_ID)
 public final class GeneratorHandler {
@@ -29,9 +28,13 @@ public final class GeneratorHandler {
     }
 
     private static void onGatherData(GatherDataEvent.Client event) {
-        DataGenerator gen = event.getGenerator();
-        PackOutput output = gen.getPackOutput();
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        event.createReloadableRegistryObjects(
+                new RegistrySetBuilder()
+                        .add(RecipeProvider.asBootstrap(FoupRecipeProvider::new))
+                        .add(Registries.LOOT_TABLE, new LootTableProvider(Set.of(), List.of(
+                                new LootTableProvider.SubProviderEntry(FoupBlockLootProvider::new, LootContextParamSets.BLOCK)
+                        )))
+        );
 
         event.createProvider(FoupSpriteSourceProvider::new);
         event.createProvider(FoupModelProvider::new);
@@ -40,9 +43,5 @@ public final class GeneratorHandler {
         event.createProvider(FoupBlockTagsProvider::new);
         event.createProvider(FoupItemTagsProvider::new);
         event.createProvider(FoupEntityTypeTagsProvider::new);
-        event.createProvider(FoupRecipeProvider.Runner::new);
-        event.addProvider(new LootTableProvider(output, Set.of(), List.of(
-                new LootTableProvider.SubProviderEntry(FoupBlockLootProvider::new, LootContextParamSets.BLOCK)
-        ), lookupProvider));
     }
 }

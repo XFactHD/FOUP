@@ -1,5 +1,6 @@
 package io.github.xfacthd.foup.client.screen.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -9,7 +10,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Predicate;
 
@@ -36,9 +36,9 @@ public final class FilterSlot extends AbstractWidget {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (active && isMouseOver(event.x(), event.y())) {
             ItemStack carried = owner.getMenu().getCarried();
-            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && carried.isEmpty()) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && carried.isEmpty()) {
                 filter = ItemStack.EMPTY;
-            } else if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && !carried.isEmpty() && preFilter.test(carried)) {
+            } else if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !carried.isEmpty() && preFilter.test(carried)) {
                 filter = carried.copy();
             }
             return true;

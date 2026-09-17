@@ -46,8 +46,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.submit.RenderPhaseKeys;
-import org.joml.Quaternionf;
-import org.joml.Quaternionfc;
 import org.jspecify.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -200,13 +198,12 @@ public final class OverheadRailInfoRenderer {
     }
 
     public static void renderArrow(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Direction dir, float start, boolean arrow) {
-        Quaternionf yRot = Axis.YN.rotationDegrees(dir.toYRot());
-        renderArrow(poseStack, submitNodeCollector, yRot, start, arrow, 0xFF0000FF);
+        renderArrow(poseStack, submitNodeCollector, dir.toYRot(), start, arrow, 0xFF0000FF);
     }
 
-    public static void renderArrow(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Quaternionfc yRot, float start, boolean arrow, int color) {
+    public static void renderArrow(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, float yRot, float start, boolean arrow, int color) {
         poseStack.pushPose();
-        poseStack.mulPose(yRot);
+        poseStack.rotateDegrees(Axis.YN, yRot);
 
         float end = arrow ? .4F : .5F;
         submitCustom(submitNodeCollector, poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
@@ -238,9 +235,9 @@ public final class OverheadRailInfoRenderer {
         poseStack.pushPose();
 
         poseStack.translate(0, .5, 0);
-        poseStack.mulPose(camera.orientation);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180));
-        poseStack.mulPose(Axis.ZN.rotationDegrees(180));
+        poseStack.rotate(camera.orientation);
+        poseStack.rotateDegrees(Axis.YP, 180);
+        poseStack.rotateDegrees(Axis.ZN, 180);
         poseStack.scale(1F / 40F, 1F / 40F, 1);
 
         Component typeName = formatter.apply(type);
@@ -263,7 +260,8 @@ public final class OverheadRailInfoRenderer {
 
     public static void submitText(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, float x, float y, FormattedCharSequence text, int color) {
         Matrix4f pose = new Matrix4f(poseStack.last().pose());
-        submit(submitNodeCollector, new TextFeatureRenderer.Submit(pose, x, y, text, false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, color, 0, 0));
+        TextFeatureRenderer.Content.Text content = new TextFeatureRenderer.Content.Text(x, y, text, false, color, 0, 0);
+        submit(submitNodeCollector, new TextFeatureRenderer.Submit(pose, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, content));
     }
 
     public static void submitCustom(SubmitNodeCollector submitNodeCollector, PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer renderer) {

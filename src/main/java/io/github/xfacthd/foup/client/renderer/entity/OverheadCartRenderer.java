@@ -16,16 +16,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import org.joml.Quaternionf;
 
 public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntity, OverheadCartRenderState> {
     private static final Identifier TEXTURE = Utils.rl("textures/entity/overhead_cart.png");
     private static final float Y_OFFSET_FLAT = 9F / 16F;
     private static final float Y_OFFSET_3D = 12.5F / 16F;
-    private static final Quaternionf FLAT_PRE_ROTATION = Axis.XN.rotationDegrees(90F);
     private static final ItemTransformer TRANSFORMER_FLAT = (poseStack, pass, _) -> {
         poseStack.translate(0, 0, (1F / 16F) * pass);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(10 * pass * ((pass & 1) * 2 - 1)));
+        poseStack.rotateDegrees(Axis.ZP, 10 * pass * ((pass & 1) * 2 - 1));
     };
     private static final ItemTransformer TRANSFORMER_3D = (poseStack, pass, passCount) -> {
         int xFactor = ((pass & 2) - 1) * ((passCount - 1) / 2);
@@ -45,14 +43,15 @@ public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntit
     @Override
     public void submit(OverheadCartRenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(180F - renderState.yRot));
+        poseStack.rotateDegrees(Axis.YP, 180F - renderState.yRot);
         poseStack.translate(0, 1.5F, 0);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        submitNodeCollector.submitModel(model, renderState, poseStack, model.renderType(TEXTURE), renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0, null);
+        submitNodeCollector.submitModel(model, renderState, poseStack, model.renderType(TEXTURE), renderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
 
         ItemStackRenderState foupContent = renderState.foupContent;
         if (!foupContent.isEmpty()) {
-            renderFoupContents(foupContent, renderState.foupContentSize, poseStack, submitNodeCollector, renderState.lightCoords);
+            float contentY = 1F + (renderState.hoistOffset / 16F);
+            renderFoupContents(foupContent, renderState.foupContentSize, poseStack, submitNodeCollector, contentY, renderState.lightCoords, true);
         }
 
         poseStack.popPose();
@@ -60,24 +59,18 @@ public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntit
         super.submit(renderState, poseStack, submitNodeCollector, camera);
     }
 
-    private void renderFoupContents(ItemStackRenderState renderState, int stackSize, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int packedLight) {
-        renderFoupContents(renderState, stackSize, poseStack, submitNodeCollector, model.foup.x, model.foup.y + model.hoistWire.yScale, model.foup.z, packedLight, true);
-    }
-
     public static void renderFoupContents(
             ItemStackRenderState renderState,
             int stackSize,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
-            float x,
             float y,
-            float z,
             int packedLight,
             boolean scaleInverse
     ) {
         poseStack.pushPose();
 
-        poseStack.translate(x, y, z);
+        poseStack.translate(0, y, 0);
 
         poseStack.translate(0, .5, 0);
         float xyScale = scaleInverse ? -.5F : .5F;
@@ -93,7 +86,7 @@ public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntit
             transformer = TRANSFORMER_3D;
         } else {
             poseStack.translate(0, Y_OFFSET_FLAT, 0);
-            poseStack.mulPose(FLAT_PRE_ROTATION);
+            poseStack.rotateDegrees(Axis.XN, 90F);
 
             passes = (int) Math.ceil(stackSize / 8F);
             transformer = TRANSFORMER_FLAT;
@@ -123,7 +116,16 @@ public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntit
         renderState.state = cart.getState();
         renderState.actionStart = cart.getActionStart();
         renderState.actionDuration = cart.getActionDuration();
-        renderState.heightDiff = cart.getHeightDiff();
+
+        float hoistMult = switch (renderState.state) {
+            case LOWERING_HOIST -> computeHoistMultiplier(renderState, false);
+            case RAISING_HOIST -> computeHoistMultiplier(renderState, true);
+            case POD_IN_LOADER_OR_STORAGE -> 1F;
+            default -> 0F;
+        };
+        if (hoistMult > 0F) {
+            renderState.hoistOffset = OverheadCartEntity.calculateHoistDistance(cart.getHeightDiff()) * hoistMult;
+        }
 
         renderState.foupContent.clear();
         ItemStack foupContent = cart.getFoupContentClient();
@@ -133,9 +135,19 @@ public final class OverheadCartRenderer extends EntityRenderer<OverheadCartEntit
         }
     }
 
+    private static float computeHoistMultiplier(OverheadCartRenderState renderState, boolean inverse) {
+        int start = renderState.actionStart;
+        int duration = renderState.actionDuration;
+        if (start != -1 && duration != 0) {
+            float mult = (renderState.ageInTicks - start) / duration;
+            return Math.clamp(inverse ? (1F - mult) : mult, 0F, 1F);
+        }
+        return inverse ? 1F : 0F;
+    }
+
     @Override
-    protected AABB getBoundingBoxForCulling(OverheadCartEntity cart) {
-        AABB aabb = super.getBoundingBoxForCulling(cart);
+    protected AABB getBoundingBoxForCulling(OverheadCartEntity cart, float partialTick) {
+        AABB aabb = super.getBoundingBoxForCulling(cart, partialTick);
         OverheadCartState state = cart.getState();
         if (state != null && state.hasMovingHoist()) {
             double diff = cart.getHeightDiff() + (OverheadCartEntity.CART_BASE_DIST / 16F) - (OverheadCartEntity.STATION_BASE_HEIGHT / 16F);

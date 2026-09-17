@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "foup:rail_inspector"
+        "recipes": "foup:rail_inspector"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

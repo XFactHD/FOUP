@@ -1,5 +1,6 @@
 package io.github.xfacthd.foup.client.screen.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -12,7 +13,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import org.lwjgl.glfw.GLFW;
 
 public final class StackSizeCycleBox extends AbstractWidget {
     private static final WidgetSprites BACKGROUND_SPRITES = new WidgetSprites(
@@ -105,7 +105,7 @@ public final class StackSizeCycleBox extends AbstractWidget {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (isActive() && editable && isFocused()) {
-            if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+            if (event.key() == InputConstants.KEY_BACKSPACE) {
                 if (!empty) {
                     if (value < 10) {
                         setEmpty();
@@ -114,7 +114,7 @@ public final class StackSizeCycleBox extends AbstractWidget {
                     }
                 }
                 return true;
-            } else if (event.key() == GLFW.GLFW_KEY_DELETE) {
+            } else if (event.key() == InputConstants.KEY_DELETE) {
                 if (!empty) {
                     if (value < 10) {
                         setEmpty();
