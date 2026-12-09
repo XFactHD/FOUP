@@ -21,6 +21,8 @@ import io.github.xfacthd.foup.common.network.payload.serverbound.ServerboundStop
 import io.github.xfacthd.foup.common.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractCycleButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -33,7 +35,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -54,6 +55,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 // TODO: add description tooltips for filter and count
+// FIXME: keep stop button disabled on screen re-open after requesting cancellation once
 public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCartMenu> {
     private static final Identifier BACKGROUND = Utils.rl("background");
     private static final Identifier INVENTORY = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -145,8 +147,8 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
                 .build()
         );
 
-        buttonExecute.visible = cartIdle;
-        buttonStop.visible = !cartIdle;
+        buttonExecute.setVisible(cartIdle);
+        buttonStop.setVisible(!cartIdle);
         buttonAddStation.active = canEdit;
         buttonExecute.active = canEdit;
         buttonStop.active = canEdit;
@@ -165,16 +167,16 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
     }
 
     @Override
-    public void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, WIDTH, imageHeight);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + imageHeight - INVENTORY_Y_OFF, INVENTORY_U, INVENTORY_V, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, WIDTH, imageHeight);
+        graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + INVENTORY_X, topPos + imageHeight - INVENTORY_Y_OFF, INVENTORY_U, INVENTORY_V, INVENTORY_WIDTH, INVENTORY_HEIGHT, 256, 256);
         graphics.text(font, title, leftPos + EDGE_PADDING_X, topPos + EDGE_PADDING_Y, 0xFF404040, false);
 
         OverheadCartIssue issue = cart.getIssue();
@@ -229,8 +231,8 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
         cartIdle = cart.getState() == OverheadCartState.IDLE;
         canEdit = Objects.requireNonNull(Minecraft.getInstance().player).mayBuild();
         buttonAddStation.active = cartIdle && canEdit;
-        buttonExecute.visible = cartIdle;
-        buttonStop.visible = !cartIdle;
+        buttonExecute.setVisible(cartIdle);
+        buttonStop.setVisible(!cartIdle);
         if (lastIdle != cartIdle || lastCanEdit != canEdit) {
             buttonExecute.active = canEdit;
             buttonStop.active = canEdit;
@@ -440,7 +442,7 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovering, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovering) {
                 validity = getValidity();
 
                 int color = validity == EntryValidity.VALID ? 0xFF444444 : 0xFFAA0000;
@@ -468,48 +470,48 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
                 buttonAction.active = mutable;
                 buttonAction.setPosition(left + LEFT_ELEM_X, top + height - EDGE_PADDING - ELEM_HEIGHT);
 
-                checkFilter.visible = buttonAction.getValue() == StationAction.LOAD;
+                checkFilter.setVisible(buttonAction.getValue() == StationAction.LOAD);
                 checkFilter.active = mutable;
                 checkFilter.setPosition(left + CHECKBOX_X, top + EDGE_PADDING);
 
-                filterSlot.visible = buttonAction.getValue() == StationAction.LOAD;
+                filterSlot.setVisible(buttonAction.getValue() == StationAction.LOAD);
                 filterSlot.active = useFilter && mutable;
                 filterSlot.setPosition(left + FILTER_X, top + EDGE_PADDING);
 
-                checkCount.visible = type == StationType.LOADER;
+                checkCount.setVisible(type == StationType.LOADER);
                 checkCount.active = mutable;
                 checkCount.setPosition(left + CHECKBOX_X, top + height - EDGE_PADDING - ELEM_HEIGHT);
 
-                boxCount.visible = type == StationType.LOADER;
+                boxCount.setVisible(type == StationType.LOADER);
                 boxCount.active = useCount && mutable;
                 boxCount.setEditable(useCount && mutable);
                 boxCount.setPosition(left + FILTER_X, top + height - EDGE_PADDING - ELEM_HEIGHT);
 
-                buttonEdit.visible = !mutable;
+                buttonEdit.setVisible(!mutable);
                 buttonEdit.setPosition(left + width - EDGE_PADDING - SPRITE_SIZE, top + EDGE_PADDING);
 
-                buttonSave.visible = mutable;
+                buttonSave.setVisible(mutable);
                 buttonSave.active = mutable && validity == EntryValidity.VALID;
                 buttonSave.setPosition(left + width - EDGE_PADDING - SPRITE_SIZE, top + EDGE_PADDING);
 
                 buttonDelete.setPosition(left + width - EDGE_PADDING - SPRITE_SIZE, top + height - EDGE_PADDING - ELEM_HEIGHT);
 
-                if (filterSlot.visible) {
+                if (filterSlot.isVisible()) {
                     graphics.text(owner.font, LABEL_FILTER, left + FILTER_LABEL_X, top + FILTER_LABEL_Y, 0xFFFFFFFF);
                 }
-                if (boxCount.visible) {
+                if (boxCount.isVisible()) {
                     graphics.text(owner.font, LABEL_COUNT, left + FILTER_LABEL_X, top + height - COUNT_LABEL_Y_OFF, 0xFFFFFFFF);
                 }
                 for (AbstractWidget child : children) {
                     if (!owner.cartIdle || !owner.canEdit) {
                         child.active = false;
                     }
-                    child.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                    child.extractRenderState(graphics);
                 }
                 if (validity != EntryValidity.VALID) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON_ERROR, left + ERROR_X, top + ERROR_Y, ERROR_SIZE, ERROR_SIZE);
-                    if (mouseX >= left + ERROR_X && mouseX < left + ERROR_X + ERROR_SIZE && mouseY >= top + ERROR_Y && mouseY < top + ERROR_Y + ERROR_SIZE) {
-                        graphics.setTooltipForNextFrame(validity.description, mouseX, mouseY);
+                    graphics.blitSprite(GuiPipeline.TEXTURED, ICON_ERROR, left + ERROR_X, top + ERROR_Y, ERROR_SIZE, ERROR_SIZE);
+                    if (graphics.mouseX() >= left + ERROR_X && graphics.mouseX() < left + ERROR_X + ERROR_SIZE && graphics.mouseY() >= top + ERROR_Y && graphics.mouseY() < top + ERROR_Y + ERROR_SIZE) {
+                        graphics.setTooltipForNextFrame(validity.description, graphics.mouseX(), graphics.mouseY());
                     }
                 }
             }
@@ -570,7 +572,7 @@ public final class OverheadCartScreen extends AbstractContainerScreen<OverheadCa
                 }
             }
 
-            private void onActionChange(CycleButton<StationAction> btn, StationAction action) {
+            private void onActionChange(AbstractCycleButton<StationAction> btn, StationAction action) {
                 if (action == StationAction.UNLOAD) {
                     useFilter = false;
                     filterSlot.setFilter(ItemStack.EMPTY);

@@ -1,5 +1,6 @@
 package io.github.xfacthd.foup.client;
 
+import com.mojang.serialization.MapCodec;
 import io.github.xfacthd.foup.Foup;
 import io.github.xfacthd.foup.client.network.ClientNetworkHandler;
 import io.github.xfacthd.foup.client.renderer.block.FoupStorageInterfaceRenderer;
@@ -14,23 +15,44 @@ import io.github.xfacthd.foup.client.screen.FoupStorageLockerScreen;
 import io.github.xfacthd.foup.client.screen.OverheadCartScreen;
 import io.github.xfacthd.foup.common.FoupContent;
 import io.github.xfacthd.foup.common.data.railnet.debug.RailNetworkDebugPayloads;
-import io.github.xfacthd.foup.common.util.Utils;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(value = Foup.MOD_ID, dist = Dist.CLIENT)
 public final class FoupClient {
+    private static final DeferredClientRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = new DeferredClientRegister.BlockEntityRenderers(Foup.MOD_ID);
+    private static final DeferredClientRegister.EntityRenderers ENTITY_RENDERERS = new DeferredClientRegister.EntityRenderers(Foup.MOD_ID);
+    private static final DeferredClientRegister.MenuScreen MENU_SCREENS = new DeferredClientRegister.MenuScreen(Foup.MOD_ID);
+    private static final DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> CONDITIONAL_ITEM_MODEL_PROPERTIES = register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE);
+
     public FoupClient(IEventBus modBus) {
+        BLOCK_ENTITY_RENDERERS.register(modBus);
+        ENTITY_RENDERERS.register(modBus);
+        MENU_SCREENS.register(modBus);
+        CONDITIONAL_ITEM_MODEL_PROPERTIES.register(modBus);
+
+        BLOCK_ENTITY_RENDERERS.registerRenderer(FoupContent.BE_TYPE_FOUP_STORAGE_INTERFACE, FoupStorageInterfaceRenderer::new);
+
+        ENTITY_RENDERERS.registerRenderer(FoupContent.ENTITY_TYPE_CART, OverheadCartRenderer::new);
+
+        MENU_SCREENS.registerScreen(FoupContent.MENU_TYPE_FOUP_LOADER, FoupLoaderScreen::new);
+        MENU_SCREENS.registerScreen(FoupContent.MENU_TYPE_FOUP_STORAGE_LOCKER, FoupStorageLockerScreen::new);
+        MENU_SCREENS.registerScreen(FoupContent.MENU_TYPE_FOUP, FoupScreen::new);
+        MENU_SCREENS.registerScreen(FoupContent.MENU_TYPE_OVERHEAD_CART, OverheadCartScreen::new);
+
+        CONDITIONAL_ITEM_MODEL_PROPERTIES.register("has_foup", () -> OverheadCartHasFoup.CODEC);
+
         modBus.addListener(FoupClient::onRegisterLayerDefinitions);
-        modBus.addListener(FoupClient::onRegisterRenderers);
-        modBus.addListener(FoupClient::onRegisterConditionalItemModelProperties);
-        modBus.addListener(FoupClient::onRegisterMenuScreens);
         modBus.addListener(FoupStorageInterfaceRenderer::onTextureAtlasStitched);
         modBus.addListener(ClientNetworkHandler::onRegisterPayloadHandlers);
 
@@ -48,19 +70,7 @@ public final class FoupClient {
         event.registerLayerDefinition(OverheadCartModel.LAYER_LOCATION, OverheadCartModel::createBodyLayer);
     }
 
-    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(FoupContent.ENTITY_TYPE_CART.value(), OverheadCartRenderer::new);
-        event.registerBlockEntityRenderer(FoupContent.BE_TYPE_FOUP_STORAGE_INTERFACE.value(), FoupStorageInterfaceRenderer::new);
-    }
-
-    private static void onRegisterConditionalItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(Utils.rl("has_foup"), OverheadCartHasFoup.CODEC);
-    }
-
-    private static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(FoupContent.MENU_TYPE_FOUP_LOADER.value(), FoupLoaderScreen::new);
-        event.register(FoupContent.MENU_TYPE_FOUP_STORAGE_LOCKER.value(), FoupStorageLockerScreen::new);
-        event.register(FoupContent.MENU_TYPE_FOUP.value(), FoupScreen::new);
-        event.register(FoupContent.MENU_TYPE_OVERHEAD_CART.value(), OverheadCartScreen::new);
+    private static <T> DeferredRegister<T> register(ResourceKey<Registry<T>> key) {
+        return DeferredRegister.create(key, Foup.MOD_ID);
     }
 }

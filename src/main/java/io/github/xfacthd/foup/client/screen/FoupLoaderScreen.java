@@ -11,18 +11,19 @@ import io.github.xfacthd.foup.common.network.payload.serverbound.ServerboundTogg
 import io.github.xfacthd.foup.common.util.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public final class FoupLoaderScreen extends AbstractContainerScreen<FoupLoaderMenu> {
@@ -74,10 +75,10 @@ public final class FoupLoaderScreen extends AbstractContainerScreen<FoupLoaderMe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, WIDTH, HEIGHT, 256, 256);
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(leftPos + FOUP_X, topPos + FOUP_Y);
@@ -95,16 +96,15 @@ public final class FoupLoaderScreen extends AbstractContainerScreen<FoupLoaderMe
         if (state == AbstractCartInteractorBlockEntity.State.INTERACTING) {
             float factor = 1F - (menu.getRemainingDuration() / (float) INTERACT_DURATION);
             int width = (int) (ARROW_WIDTH * factor);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESS_ICON, ARROW_WIDTH, ARROW_HEIGHT, 0, 0, leftPos + x, topPos + ARROW_Y, width, ARROW_HEIGHT);
+            graphics.blitSprite(GuiPipeline.TEXTURED, PROGRESS_ICON, ARROW_WIDTH, ARROW_HEIGHT, 0, 0, leftPos + x, topPos + ARROW_Y, width, ARROW_HEIGHT);
         } else if (state == AbstractCartInteractorBlockEntity.State.BLOCKED) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CROSS_ICON, leftPos + x + CROSS_OFFSET_X, topPos + ARROW_Y + CROSS_OFFSET_Y, CROSS_SIZE, CROSS_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, CROSS_ICON, leftPos + x + CROSS_OFFSET_X, topPos + ARROW_Y + CROSS_OFFSET_Y, CROSS_SIZE, CROSS_SIZE);
         }
+
+        extractTooltip(graphics);
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics, mouseX, mouseY);
-
+    private void extractTooltip(GuiGraphicsExtractor graphics) {
         if (menu.getState() != AbstractCartInteractorBlockEntity.State.BLOCKED) {
             return;
         }
@@ -117,17 +117,30 @@ public final class FoupLoaderScreen extends AbstractContainerScreen<FoupLoaderMe
         boolean load = action == StationAction.LOAD;
         int minX = leftPos + (load ? ARROW_LOAD_X : ARROW_UNLOAD_X) + CROSS_OFFSET_X;
         int minY = topPos + ARROW_Y + CROSS_OFFSET_Y;
-        if (mouseX >= minX && mouseX < minX + CROSS_SIZE && mouseY >= minY && mouseY < minY + CROSS_SIZE) {
-            graphics.setTooltipForNextFrame(font, load ? MSG_LOADING_BLOCKED : MSG_UNLOADING_BLOCKED, mouseX, mouseY);
+        if (graphics.mouseX() >= minX && graphics.mouseX() < minX + CROSS_SIZE && graphics.mouseY() >= minY && graphics.mouseY() < minY + CROSS_SIZE) {
+            graphics.setTooltipForNextFrame(font, load ? MSG_LOADING_BLOCKED : MSG_UNLOADING_BLOCKED, graphics.mouseX(), graphics.mouseY());
         }
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, @Nullable String countString) {
-        super.renderSlotContents(graphics, stack, slot, countString);
-        if (slot instanceof LockableSlot lockableSlot && lockableSlot.isLocked()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK_ICON, slot.x + SLOT_SIZE_INNER - 5, slot.y + SLOT_SIZE_INNER - 7, 5, 7);
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : menu.slots) {
+            if (slot instanceof LockableSlot lockable) {
+                widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)) {
+                    @Override
+                    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                        super.extractWidgetRenderState(graphics);
+                        if (lockable.isLocked()) {
+                            graphics.blitSprite(GuiPipeline.TEXTURED, LOCK_ICON, slot.x + SLOT_SIZE_INNER - 5, slot.y + SLOT_SIZE_INNER - 7, 5, 7);
+                        }
+                    }
+                });
+            } else {
+                widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)));
+            }
         }
+        setSlotWidgets(widgets);
     }
 
     @Override

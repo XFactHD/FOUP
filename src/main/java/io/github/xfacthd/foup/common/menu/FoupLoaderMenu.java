@@ -114,7 +114,7 @@ public final class FoupLoaderMenu extends AbstractCartInteractorMenu {
 
     private static final class OutputSlot extends ResourceHandlerSlot {
         public OutputSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition) {
-            super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+            super(itemHandler, itemHandler::set, index, xPosition, yPosition, Section.RESULT);
         }
 
         @Override

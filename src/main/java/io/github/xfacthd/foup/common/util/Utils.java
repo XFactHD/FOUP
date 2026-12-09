@@ -112,19 +112,19 @@ public final class Utils {
     public static void addPlayerInvSlots(Consumer<Slot> slotConsumer, Inventory playerInv, int x, int y, SlotFactory factory) {
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                slotConsumer.accept(factory.create(playerInv, col + row * 9 + 9, x + col * 18, y));
+                slotConsumer.accept(factory.create(playerInv, col + row * 9 + 9, x + col * 18, y, Slot.Section.INVENTORY));
             }
             y += 18;
         }
 
         for (int col = 0; col < 9; ++col) {
-            slotConsumer.accept(factory.create(playerInv, col, x + col * 18, y + 4));
+            slotConsumer.accept(factory.create(playerInv, col, x + col * 18, y + 4, Slot.Section.HOTBAR));
         }
     }
 
     @FunctionalInterface
     public interface SlotFactory {
-        Slot create(Container container, int slot, int x, int y);
+        Slot create(Container container, int slot, int x, int y, Slot.Section section);
     }
 
     private Utils() { }

@@ -12,7 +12,7 @@ public final class LockableSlot extends ResourceHandlerSlot {
     private final IntPredicate isLocked;
 
     public LockableSlot(ItemStacksResourceHandler itemHandler, int index, int xPosition, int yPosition, IntPredicate isLocked) {
-        super(itemHandler, itemHandler::set, index, xPosition, yPosition);
+        super(itemHandler, itemHandler::set, index, xPosition, yPosition, Section.CONTAINER);
         this.index = index;
         this.isLocked = isLocked;
     }

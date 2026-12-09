@@ -62,7 +62,7 @@ public final class FoupRecipeProvider extends RecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('F', FoupContent.ITEM_FOUP)
                 .define('H', Items.HOPPER)
-                .define('C', Tags.Items.CHESTS_WOODEN)
+                .define('C', Tags.BlockItems.CHESTS_WOODEN.item())
                 .unlockedBy("hasHopper", has(Items.HOPPER))
                 .save(output);
 
@@ -81,8 +81,8 @@ public final class FoupRecipeProvider extends RecipeProvider {
                 .pattern("IFI")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('F', FoupContent.ITEM_FOUP)
-                .define('C', Tags.Items.CHESTS_WOODEN)
-                .unlockedBy("hasChest", has(Tags.Items.CHESTS_WOODEN))
+                .define('C', Tags.BlockItems.CHESTS_WOODEN.item())
+                .unlockedBy("hasChest", has(Tags.BlockItems.CHESTS_WOODEN.item()))
                 .save(output);
 
         shaped(FoupContent.ITEM_CART, 1)
@@ -90,9 +90,9 @@ public final class FoupRecipeProvider extends RecipeProvider {
                 .pattern("III")
                 .pattern("ICI")
                 .define('N', Tags.Items.NUGGETS_IRON)
-                .define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+                .define('R', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
                 .define('I', Tags.Items.INGOTS_IRON)
-                .define('C', Tags.Items.CHESTS_WOODEN)
+                .define('C', Tags.BlockItems.CHESTS_WOODEN.item())
                 .unlockedBy("hasOverheadRail", has(FoupContent.BLOCK_RAIL.value()))
                 .save(output);
 
@@ -101,9 +101,9 @@ public final class FoupRecipeProvider extends RecipeProvider {
                 .pattern("GCG")
                 .pattern("III")
                 .define('I', Tags.Items.INGOTS_IRON)
-                .define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
-                .define('C', Tags.Items.CHESTS_WOODEN)
-                .unlockedBy("hasChest", has(Tags.Items.CHESTS_WOODEN))
+                .define('G', Tags.BlockItems.GLASS_BLOCKS_CHEAP.item())
+                .define('C', Tags.BlockItems.CHESTS_WOODEN.item())
+                .unlockedBy("hasChest", has(Tags.BlockItems.CHESTS_WOODEN.item()))
                 .save(output);
 
         shaped(FoupContent.ITEM_RAIL_INSPECTOR, 1)
@@ -112,8 +112,8 @@ public final class FoupRecipeProvider extends RecipeProvider {
                 .pattern("I  ")
                 .define('I', Tags.Items.INGOTS_IRON)
                 .define('N', Tags.Items.NUGGETS_IRON)
-                .define('G', Tags.Items.GLASS_PANES)
-                .unlockedBy("hasGlassPane", has(Tags.Items.GLASS_PANES))
+                .define('G', Tags.BlockItems.GLASS_PANES.item())
+                .unlockedBy("hasGlassPane", has(Tags.BlockItems.GLASS_PANES.item()))
                 .save(output);
 
         output.accept(key("add_foup_to_cart"), new AddFoupToCartRecipe(), null);

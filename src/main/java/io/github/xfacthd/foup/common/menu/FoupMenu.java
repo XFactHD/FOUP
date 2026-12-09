@@ -40,11 +40,11 @@ public final class FoupMenu extends AbstractContainerMenu {
         Utils.addPlayerInvSlots(this::addSlot, inventory, 8, 84, this::makeInventorySlot);
     }
 
-    private Slot makeInventorySlot(Container container, int idx, int x, int y) {
+    private Slot makeInventorySlot(Container container, int idx, int x, int y, Slot.Section section) {
         if (idx < 9) {
-            return new LockableInventorySlot(container, idx, x, y, i -> i == hotbarSlot);
+            return new LockableInventorySlot(container, idx, x, y, section, i -> i == hotbarSlot);
         }
-        return new Slot(container, idx, x, y);
+        return new Slot(container, idx, x, y, section);
     }
 
     @Override
@@ -88,7 +88,7 @@ public final class FoupMenu extends AbstractContainerMenu {
         private final ItemStack foup;
 
         public ServerSlot(int x, int y, ItemStack foup) {
-            super(0, x, y);
+            super(0, x, y, Section.CONTAINER);
             this.foup = foup;
         }
 
@@ -110,7 +110,7 @@ public final class FoupMenu extends AbstractContainerMenu {
 
     private static final class ClientSlot extends Slot {
         public ClientSlot(int x, int y) {
-            super(new SimpleContainer(1), 0, x, y);
+            super(new SimpleContainer(1), 0, x, y, Section.CONTAINER);
         }
 
         @Override

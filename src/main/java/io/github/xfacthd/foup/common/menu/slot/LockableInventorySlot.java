@@ -10,8 +10,8 @@ import java.util.function.IntPredicate;
 public final class LockableInventorySlot extends Slot {
     private final IntPredicate isLocked;
 
-    public LockableInventorySlot(Container container, int slot, int xPosition, int yPosition, IntPredicate isLocked) {
-        super(container, slot, xPosition, yPosition);
+    public LockableInventorySlot(Container container, int slot, int xPosition, int yPosition, Section section, IntPredicate isLocked) {
+        super(container, slot, xPosition, yPosition, section);
         this.isLocked = isLocked;
     }
 

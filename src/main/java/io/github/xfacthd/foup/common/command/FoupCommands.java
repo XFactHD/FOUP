@@ -1,7 +1,6 @@
 package io.github.xfacthd.foup.common.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import dev.gigaherz.graph3.Graph;
 import io.github.xfacthd.foup.common.blockentity.AbstractCartInteractorBlockEntity;
@@ -12,8 +11,10 @@ import io.github.xfacthd.foup.common.data.railnet.TrackNode;
 import io.github.xfacthd.foup.common.data.railnet.debug.RailNetworkDebugPayloads;
 import io.github.xfacthd.foup.common.entity.OverheadCartEntity;
 import io.github.xfacthd.foup.common.entity.OverheadCartState;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -33,7 +34,7 @@ public final class FoupCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> registerDebugRailNetworkCommand() {
         return Commands.literal("debug_rail_net")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("register")
                         .executes(ctx -> {
                             if (RailNetworkDebugPayloads.addReceiver(ctx.getSource().getPlayerOrException())) {
@@ -57,7 +58,7 @@ public final class FoupCommands {
     private static ArgumentBuilder<CommandSourceStack, ?> registerNetworkInfoCommand() {
         return Commands.literal("networks")
                 .then(Commands.literal("list")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(ctx -> {
                             MutableComponent networks = Component.literal("List of FOUP rail networks:");
                             RailNetworkSavedData.get(ctx.getSource().getLevel()).forEach((id, graph) ->
@@ -68,10 +69,10 @@ public final class FoupCommands {
                         })
                 )
                 .then(Commands.literal("remove")
-                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
-                        .then(Commands.argument("network_id", LongArgumentType.longArg())
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
+                        .then(Commands.argument("network_id", LongArgument.longArg())
                                 .executes(ctx -> {
-                                    long id = LongArgumentType.getLong(ctx, "network_id");
+                                    long id = LongArgument.getLong(ctx, "network_id");
                                     if (RailNetworkSavedData.get(ctx.getSource().getLevel()).removeNetwork(id)) {
                                         ctx.getSource().sendSuccess(() -> Component.literal("Removed network with ID " + id), true);
                                         return Command.SINGLE_SUCCESS;
@@ -85,10 +86,10 @@ public final class FoupCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> registerFixStuckCartsCommand() {
         return Commands.literal("fix_stuck_carts")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("network_id", LongArgumentType.longArg())
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("network_id", LongArgument.longArg())
                         .executes(ctx -> {
-                            long id = LongArgumentType.getLong(ctx, "network_id");
+                            long id = LongArgument.getLong(ctx, "network_id");
                             ServerLevel level = ctx.getSource().getLevel();
 
                             Graph<RailNetwork> network = RailNetworkSavedData.get(level).getNetwork(id);

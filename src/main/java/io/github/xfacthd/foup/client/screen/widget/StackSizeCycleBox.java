@@ -3,13 +3,13 @@ package io.github.xfacthd.foup.client.screen.widget;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -43,21 +43,21 @@ public final class StackSizeCycleBox extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         Identifier background = BACKGROUND_SPRITES.get(isActive(), isFocused());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, background, getX(), getY(), width - 13, height);
+        graphics.blitSprite(GuiPipeline.TEXTURED, background, getX(), getY(), width - 13, height);
 
-        boolean overButtons = isActive() && isHovered && mouseX >= getX() + width - 13;
-        boolean hoveredUp = overButtons && mouseY < getY() + height / 2;
-        boolean hoveredDown = overButtons && mouseY >= getY() + height / 2;
+        boolean overButtons = isActive() && isHovered && graphics.mouseX() >= getX() + width - 13;
+        boolean hoveredUp = overButtons && graphics.mouseY() < getY() + height / 2;
+        boolean hoveredDown = overButtons && graphics.mouseY() >= getY() + height / 2;
 
         Identifier buttonUp = BUTTON_SPRITES.get(isActive() && editable && value < MAX, hoveredUp);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, buttonUp, getX() + width - 13, getY(), 13, height / 2);
+        graphics.blitSprite(GuiPipeline.TEXTURED, buttonUp, getX() + width - 13, getY(), 13, height / 2);
         Identifier buttonDown = BUTTON_SPRITES.get(isActive() && editable && value > MIN, hoveredDown);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, buttonDown, getX() + width - 13, getY() + height / 2, 13, height / 2);
+        graphics.blitSprite(GuiPipeline.TEXTURED, buttonDown, getX() + width - 13, getY() + height / 2, 13, height / 2);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON_SORT_UP, getX() + width - 14, getY() + (height / 4) - 6, 14, 14);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON_SORT_DOWN, getX() + width - 14, getY() + (height / 2) + (height / 4) - 7, 14, 14);
+        graphics.blitSprite(GuiPipeline.TEXTURED, ICON_SORT_UP, getX() + width - 14, getY() + (height / 4) - 6, 14, 14);
+        graphics.blitSprite(GuiPipeline.TEXTURED, ICON_SORT_DOWN, getX() + width - 14, getY() + (height / 2) + (height / 4) - 7, 14, 14);
 
         if (!empty) {
             String text = Integer.toString(getValue());

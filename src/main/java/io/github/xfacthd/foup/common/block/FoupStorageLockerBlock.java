@@ -11,8 +11,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
@@ -25,7 +25,7 @@ public final class FoupStorageLockerBlock extends Block implements EntityBlock {
                 .pushReaction(PushReaction.IMMOVEABLE)
                 .requiresCorrectToolForDrops()
                 .strength(5.0F, 6.0F)
-                .sound(SoundType.METAL)
+                .sound(BlockSoundSets.METAL)
         );
         registerDefaultState(defaultBlockState()
                 .setValue(PropertyHolder.LOCKER_FRONT_BL, false)

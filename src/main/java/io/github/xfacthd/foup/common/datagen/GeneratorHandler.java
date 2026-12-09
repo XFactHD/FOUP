@@ -9,33 +9,26 @@ import io.github.xfacthd.foup.common.datagen.provider.FoupItemTagsProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupLanguageProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupRecipeProvider;
 import io.github.xfacthd.foup.common.datagen.provider.FoupSpriteSourceProvider;
-import net.minecraft.core.RegistrySetBuilder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
-import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-
-import java.util.List;
-import java.util.Set;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 @Mod(value = Foup.MOD_ID)
 public final class GeneratorHandler {
     public GeneratorHandler(IEventBus modBus) {
+        modBus.addListener(GeneratorHandler::onGatherDataRegistries);
         modBus.addListener(GeneratorHandler::onGatherData);
     }
 
-    private static void onGatherData(GatherDataEvent.Client event) {
-        event.createReloadableRegistryObjects(
-                new RegistrySetBuilder()
-                        .add(RecipeProvider.asBootstrap(FoupRecipeProvider::new))
-                        .add(Registries.LOOT_TABLE, new LootTableProvider(Set.of(), List.of(
-                                new LootTableProvider.SubProviderEntry(FoupBlockLootProvider::new, LootContextParamSets.BLOCK)
-                        )))
-        );
+    private static void onGatherDataRegistries(GatherDataRegistryEntriesEvent event) {
+        event.recipe(FoupRecipeProvider::new)
+                .lootTable(new LootTableProvider.SubProviderEntry(FoupBlockLootProvider::new, LootContextParamSets.BLOCK));
+    }
 
+    private static void onGatherData(GatherDataEvent.Client event) {
         event.createProvider(FoupSpriteSourceProvider::new);
         event.createProvider(FoupModelProvider::new);
         event.createProvider(FoupLanguageProvider::new);
