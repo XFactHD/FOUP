@@ -1,7 +1,6 @@
 package io.github.xfacthd.foup.common.datagen.provider;
 
 import com.mojang.math.Quadrant;
-import io.github.xfacthd.foup.Foup;
 import io.github.xfacthd.foup.client.renderer.item.OverheadCartHasFoup;
 import io.github.xfacthd.foup.common.FoupContent;
 import io.github.xfacthd.foup.common.data.PropertyHolder;
@@ -31,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class FoupModelProvider extends ModelProvider {
     public FoupModelProvider(PackOutput output) {
-        super(output, Foup.MOD_ID);
+        super(output);
     }
 
     @Override

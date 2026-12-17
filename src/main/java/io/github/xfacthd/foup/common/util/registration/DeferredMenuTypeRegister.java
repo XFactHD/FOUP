@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.network.ExtendedMenuSupplier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,7 +28,7 @@ public final class DeferredMenuTypeRegister extends DeferredRegister<MenuType<?>
         return (DeferredMenuType<T>) register(name, () -> new MenuType<>(constructor, FeatureFlags.VANILLA_SET));
     }
 
-    public <T extends AbstractContainerMenu> DeferredMenuType<T> registerAdvanceMenuType(String name, IContainerFactory<T> constructor) {
+    public <T extends AbstractContainerMenu> DeferredMenuType<T> registerAdvanceMenuType(String name, ExtendedMenuSupplier<T> constructor) {
         return (DeferredMenuType<T>) register(name, () -> new MenuType<>(constructor, FeatureFlags.VANILLA_SET));
     }
 

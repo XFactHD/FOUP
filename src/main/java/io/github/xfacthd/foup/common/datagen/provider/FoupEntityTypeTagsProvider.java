@@ -1,6 +1,5 @@
 package io.github.xfacthd.foup.common.datagen.provider;
 
-import io.github.xfacthd.foup.Foup;
 import io.github.xfacthd.foup.common.FoupContent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -11,7 +10,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class FoupEntityTypeTagsProvider extends EntityTypeTagsProvider {
     public FoupEntityTypeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
-        super(output, provider, Foup.MOD_ID);
+        super(output, provider);
     }
 
     @Override

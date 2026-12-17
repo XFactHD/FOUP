@@ -29,12 +29,12 @@ public final class GeneratorHandler {
     }
 
     private static void onGatherData(GatherDataEvent.Client event) {
-        event.createProvider(FoupSpriteSourceProvider::new);
-        event.createProvider(FoupModelProvider::new);
-        event.createProvider(FoupLanguageProvider::new);
+        event.addProvider(FoupSpriteSourceProvider::new);
+        event.addProvider(FoupModelProvider::new);
+        event.addProvider(FoupLanguageProvider::new);
 
-        event.createProvider(FoupBlockTagsProvider::new);
-        event.createProvider(FoupItemTagsProvider::new);
-        event.createProvider(FoupEntityTypeTagsProvider::new);
+        event.addProvider(FoupBlockTagsProvider::new);
+        event.addProvider(FoupItemTagsProvider::new);
+        event.addProvider(FoupEntityTypeTagsProvider::new);
     }
 }

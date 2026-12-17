@@ -1,6 +1,5 @@
 package io.github.xfacthd.foup.common.datagen.provider;
 
-import io.github.xfacthd.foup.Foup;
 import io.github.xfacthd.foup.common.FoupContent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -12,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class FoupBlockTagsProvider extends BlockTagsProvider {
     public FoupBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Foup.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

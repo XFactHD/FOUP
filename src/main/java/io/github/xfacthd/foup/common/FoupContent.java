@@ -70,7 +70,7 @@ public final class FoupContent {
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Foup.MOD_ID);
     private static final DeferredMenuTypeRegister MENU_TYPES = DeferredMenuTypeRegister.create(Foup.MOD_ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Foup.MOD_ID);
-    private static final DeferredRegister<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.ENTITY_DATA_SERIALIZERS, Foup.MOD_ID);
+    private static final DeferredRegister<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS = DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, Foup.MOD_ID);
 
     // region Blocks
     public static final Holder<Block> BLOCK_RAIL = registerBlock("overhead_rail", OverheadRailBlock::new);
@@ -124,7 +124,7 @@ public final class FoupContent {
     // region Entities
     public static final DeferredEntity<OverheadCartEntity> ENTITY_TYPE_CART = ENTITIES.registerEntity(
             "overhead_cart", OverheadCartEntity::new, MobCategory.MISC, builder -> builder.sized(1F, 1F)
-                    .setUpdateInterval(2)
+                    .updateInterval(2)
                     .noSummon()
     );
     // endregion

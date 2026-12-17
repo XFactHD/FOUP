@@ -1,6 +1,5 @@
 package io.github.xfacthd.foup.common.datagen.provider;
 
-import io.github.xfacthd.foup.Foup;
 import io.github.xfacthd.foup.client.screen.FoupLoaderScreen;
 import io.github.xfacthd.foup.client.screen.OverheadCartScreen;
 import io.github.xfacthd.foup.client.screen.OverheadRailStationScreen;
@@ -21,7 +20,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public final class FoupLanguageProvider extends LanguageProvider {
     public FoupLanguageProvider(PackOutput output) {
-        super(output, Foup.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override
